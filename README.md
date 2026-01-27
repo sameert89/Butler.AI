@@ -49,7 +49,7 @@ Ollama will be reachable at http://localhost:11434.
 (You must have models downloaded manually in ollama)
 
 ```bash
-docker exec ollama_butler_ai butlerai-ollama-1 run llama3.2:3b
+docker exec butlerai-ollama-1 ollama pull llama3.2:3b
 ```
 
 ## Development build (local)
@@ -63,8 +63,10 @@ npm run dev
 ```
 ## Notes
 
-- The UI talks to Ollama using `http://localhost:11434` from the browser.
-  If you run Ollama elsewhere, adjust your environment accordingly, in the `ollama.ts` file.
+- The UI talks to Ollama using docker.
+  If you run Ollama elsewhere, adjust your environment accordingly in `docker-compose.yml` the env variable `OLLAMA_BASE_URL`.
+
+- If you face wasm errors, just reload the page.
 
 
 ## Acknowledgements
