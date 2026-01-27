@@ -26,17 +26,34 @@ export interface OllamaModel {
   modified_at: string;
 }
 
+const resolveBaseUrl = () => {
+  // Browser: use public env first, otherwise target same host on port 11434
+  if (typeof window !== 'undefined') {
+    return (
+      import.meta.env.PUBLIC_OLLAMA_URL ||
+      `http://${window.location.hostname}:11434`
+    );
+  }
+
+  // Server/SSR: prefer explicit container URL, then any public env, then service name
+  if (typeof process !== 'undefined' && process.env?.OLLAMA_BASE_URL) {
+    return process.env.OLLAMA_BASE_URL;
+  }
+
+  return import.meta.env.PUBLIC_OLLAMA_URL || 'http://ollama:11434';
+};
+
 export class OllamaService {
-  private baseUrl = 'http://localhost:11434';
   private defaultModel = 'llama3.2:3b';
   private availableModels: OllamaModel[] = [];
   private currentModel = this.defaultModel;
 
   async chat(messages: OllamaMessage[], model?: string): Promise<string> {
+    const baseUrl = resolveBaseUrl();
     try {
       const controller = new AbortController();
       
-      const response = await fetch(`${this.baseUrl}/api/chat`, {
+      const response = await fetch(`${baseUrl}/api/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -77,8 +94,9 @@ export class OllamaService {
   }
 
   async listModels(): Promise<OllamaModel[]> {
+    const baseUrl = resolveBaseUrl();
     try {
-      const response = await fetch(`${this.baseUrl}/api/tags`);
+      const response = await fetch(`${baseUrl}/api/tags`);
       if (!response.ok) {
         throw new Error(`Failed to fetch models: ${response.statusText}`);
       }
@@ -110,11 +128,12 @@ export class OllamaService {
   }
 
   async checkConnection(): Promise<boolean> {
+    const baseUrl = resolveBaseUrl();
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
       
-      const response = await fetch(`${this.baseUrl}/api/tags`, {
+      const response = await fetch(`${baseUrl}/api/tags`, {
         method: 'GET',
         signal: controller.signal
       });

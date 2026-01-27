@@ -1,117 +1,24 @@
 services:
-    ollama:
-        image: ollama/ollama:latest
-        container_name: ollama
-        restart: unless-stopped
-        volumes:
-            - ollama_data:/root/.ollama
-        ports:
-            - "11434:11434"
-        environment:
-            - OLLAMA_HOST=0.0.0.0
-        networks:
-            - internet
-        deploy:
-            resources:
-                reservations:
-                    devices:
-                        - driver: nvidia
-                          count: all
-                          capabilities: 
-                            - gpu
-        profiles:
-            - ollama
-            - full
+  ui:
+    build:
+      context: ./Ui
+      dockerfile: Dockerfile
+    ports:
+      - "4173:4173"
+    environment:
+      - NODE_ENV=production
 
-    open-webui:
-        image: ghcr.io/open-webui/open-webui:main
-        container_name: open-webui
-        restart: unless-stopped
-        # ports:
-        #     - "3000:8080"
-        volumes:
-            - open_webui_data:/app/backend/data
-        environment:
-            - OLLAMA_BASE_URL=http://ollama:11434
-            - WEBUI_SECRET_KEY=1234
-            - ENABLE_WEBSEARCH=false 
-            - ENABLE_GRAVATAR=false
-            - ENABLE_TELEMETRY=false
-            - ENABLE_ADMIN_EXPORT=false  
-            - OFFLINE_MODE=true  
-            
-            - ENABLE_OPENAI_API=false
-            - ENABLE_ANTHROPIC_API=false
-            - ENABLE_GOOGLE_API=false
-            - ENABLE_AZURE_API=false
-            - ENABLE_LITELLM=false
-            - ENABLE_OLLAMA_API=true
-            
-            - WEBUI_AUTH=true
-            - WEBUI_SESSION_COOKIE_SAME_SITE=strict
-            - WEBUI_SESSION_COOKIE_SECURE=false 
-            - ENABLE_IMAGE_GENERATION=false
-            - ENABLE_RAG_WEB_SEARCH=false
-            - ENABLE_RAG_HYBRID_SEARCH=false
-            - ENABLE_SEARCH_QUERY=false
-            - SAFE_MODE=true
-            - DO_NOT_TRACK=1
-            - DNT=1
-        networks:
-            - no-internet
-        depends_on:
-            - ollama
-        profiles:
-            - full
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    profiles:
+      - full
 
-
-    kokoro:
-        ports:
-            - 8880:8880
-        image: ghcr.io/remsky/kokoro-fastapi-gpu:v0.2.1
-        container_name: kokoro
-        # image: ghcr.io/remsky/kokoro-fastapi-cpu
-        restart: always
-        networks:
-            - internet
-        deploy:
-            resources:
-                reservations:
-                    devices:
-                        - driver: nvidia
-                          count: all
-                          capabilities: 
-                            - gpu
-
-        profiles:
-            - full
-            - kokoro
-    proxy:
-        image: nginx:alpine
-        ports:
-            - "3000:3000"
-        volumes:
-            - ./nginx.conf:/etc/nginx/nginx.conf:ro
-        networks:
-            - internet
-            - no-internet
-        depends_on:
-            - open-webui
-        profiles:
-            - full
 volumes:
-    ollama_data:
-        driver: local
-    open_webui_data:
-        driver: local
-    kokoro_models:
-        driver: local
-    kokoro_voices:
-        driver: local
-
-networks:
-    no-internet:
-        driver: bridge
-        internal: true
-    internet:
-        driver: bridge
+  ollama_data:
