@@ -14,7 +14,7 @@ Butler.AI is a local fully uncensored AI assistant, features include :
 
 - Node.js 20+ (recommended) for running locally
 - Docker Desktop (optional) for containerized runs
-- Dedicated CUDA enabled GPU (optional) (Depends on what models you want ollama to run)
+- Dedicated CUDA enabled GPU for faster inference (optional, you need to uncommennt gpu capabilities in docker compose file)
 
 ## Models and Actions
 
