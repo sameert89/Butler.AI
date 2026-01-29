@@ -14,7 +14,7 @@ Butler.AI is a local fully uncensored AI assistant, features include :
 
 - Node.js 20+ (recommended) for running locally
 - Docker Desktop (optional) for containerized runs
-- Dedicated CUDA enabled GPU for faster inference (optional, you need to uncommennt gpu capabilities in docker compose file)
+- Dedicated CUDA enabled GPU for faster inference (optional, you need to uncomment gpu capabilities in docker compose file)
 
 ## Models and Actions
 
@@ -36,7 +36,7 @@ UI only
 ```bash
 docker compose --profile ui up
 ```
-Useful if you want to run ollama externally, openai compatible APIs are supported, but you need to edit `ollama.ts`.
+Useful if you want to run ollama externally, openai compatible APIs are supported, change the `OLLAMA_BASE_URL` env variable accordingly.
 
 UI + Ollama (optional):
 
@@ -70,4 +70,5 @@ npm run dev
 
 
 ## Acknowledgements
+
 This project would not have been possible without [Talking Head](https://github.com/met4citizen/TalkingHead) & [HeadTTS](https://github.com/met4citizen/HeadTTS)
